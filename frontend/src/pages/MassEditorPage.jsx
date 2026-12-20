@@ -23,7 +23,7 @@ export default function MassEditorPage() {
     setError("");
     setLiturgyLoading(true);
     try {
-      const data = await obterSugestoesLiturgicas(id, { data: meta.date || "2026-03-11" });
+      const data = await obterSugestoesLiturgicas(id, { data: meta.date || "2026-12-17" });
       setLiturgySuggestions(data);
     } catch (e) {
       setError(errorMessage(e));
@@ -36,7 +36,7 @@ export default function MassEditorPage() {
     setError("");
     setLiturgyLoading(true);
     try {
-      const data = await revisarLiturgiaMassa(id, { data: meta.date || "2026-03-11" });
+      const data = await revisarLiturgiaMassa(id, { data: meta.date || "2026-12-17" });
       setLiturgyReview(data);
     } catch (e) {
       setError(errorMessage(e));
@@ -152,7 +152,7 @@ export default function MassEditorPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold">Assistente Litúrgico</h2>
-            <p className="text-xs text-zinc-400">Data de referência: {meta.date || "2026-03-11"}</p>
+            <p className="text-xs text-zinc-400">Data de referência: {meta.date || "2026-12-17"}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-secondary btn-sm" onClick={handleSugestoesLiturgicas} disabled={liturgyLoading}>
