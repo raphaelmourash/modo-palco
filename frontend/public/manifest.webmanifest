@@ -1,0 +1,12 @@
+{
+  "name": "Modo Palco — Liturgia & Cifras",
+  "short_name": "Modo Palco",
+  "description": "Roteiros de missa e cifras para o grupo de música",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "lang": "pt-BR",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

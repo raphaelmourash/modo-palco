@@ -1,0 +1,23 @@
+{
+"2026-12-17": {
+"celebracao": "Quinta-feira da 3ª semana do Advento",
+"tempo": "advento",
+"ano": "",
+"data_extenso": "2026-12-17",
+"missas": [
+  {
+    "titulo": "Missa do Dia",
+    "salmo": {
+      "referencia": "Sl 71",
+      "refrao": "Em seus dias floresça a justiça e grande paz.",
+      "texto": "R. Em seus dias floresça a justiça e grande paz."
+    },
+    "aclamacao": {
+      "referencia": "Lc 3,4.6",
+      "refrao": "Aleluia, Aleluia, Aleluia.",
+      "versiculo": "Preparai os caminhos do Senhor, endireitai suas estradas."
+    }
+  }
+]
+}
+}

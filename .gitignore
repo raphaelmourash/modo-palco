@@ -1,0 +1,9 @@
+node_modules/
+*_backup_*/
+backend_backup_*/
+frontend_backup_*/
+_orphan/
+*.zip
+.env
+.env.*
+!.env.example
