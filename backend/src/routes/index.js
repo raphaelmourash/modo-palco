@@ -1,4 +1,4 @@
-﻿const { Router } = require("express");
+const { Router } = require("express");
 const songs = require("../controllers/songController");
 const masses = require("../controllers/massController");
 const imports = require("../controllers/importController");
@@ -39,5 +39,7 @@ router.patch("/mass-items/:itemId/durations", masses.updateSlideDurations);
 router.delete("/mass-items/:itemId", masses.removeItem);
 
 router.use(repertorioLiturgiaRoutes);
+
+router.use("/liturgy", require("./liturgyRoutes"));
 
 module.exports = router;
