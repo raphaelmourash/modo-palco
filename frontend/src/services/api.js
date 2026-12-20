@@ -33,12 +33,12 @@ export const setWriteKey = (k) =>
 
 export function errorMessage(err) {
   if (err?.response?.status === 401) {
-    return "Chave de ediÃ§Ã£o ausente ou invÃ¡lida (Ã­cone de engrenagem no topo).";
+    return "Chave de edição ausente ou inválida (ícone de engrenagem no topo).";
   }
   return (
     err?.response?.data?.message ||
     err?.response?.data?.error ||
-    (err?.code === "ERR_NETWORK" ? "Sem conexÃ£o com a API." : err?.message) ||
+    (err?.code === "ERR_NETWORK" ? "Sem conexão com a API." : err?.message) ||
     "Erro inesperado"
   );
 }
@@ -63,7 +63,7 @@ export const duplicateMass = async (id) => (await api.post(`/masses/${id}/duplic
 
 export async function fetchMassById(id) {
   const { data } = await api.get(`/masses/${id}`);
-  write(`modo_palco_mass_${id}`, data); // cÃ³pia para usar sem internet
+  write(`modo_palco_mass_${id}`, data); // cópia para usar sem internet
   return data;
 }
 
@@ -88,7 +88,7 @@ export const updateSong = async (id, body) => (await api.put(`/songs/${id}`, bod
 export const deleteSong = (id, force = false) =>
   api.delete(`/songs/${id}`, { params: force ? { force: true } : {} });
 
-// ---------- ImportaÃ§Ã£o de letras (provedores abertos, sÃ³ letra) ----------
+// ---------- Importação de letras (provedores abertos, só letra) ----------
 export const searchLyrics = async ({ q, provider = "lrclib", artist, title }) => {
   const params =
     provider === "lyricsovh"
@@ -98,7 +98,7 @@ export const searchLyrics = async ({ q, provider = "lrclib", artist, title }) =>
   return Array.isArray(data) ? data : (data?.results ?? []);
 };
 
-// ---------- PreferÃªncias do palco (por roteiro) ----------
+// ---------- Preferências do palco (por roteiro) ----------
 export const loadPrefs = (massId) => read(`modo_palco_prefs_${massId}`) || {};
 export const savePrefs = (massId, prefs) => write(`modo_palco_prefs_${massId}`, prefs);
 export const loadView = () => read("modo_palco_view") || {};
