@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowUp, ArrowDown, Trash2, Plus, Play, Search, Check } from "lucide-react";
-import {fetchMassById, fetchSongs, updateMass, addMassItem, updateMassItem, removeMassItem, reorderMass, errorMessage, obterSugestoesLiturgicas, revisarLiturgiaMassa, fetchLiturgyContext} from "../services/api";
+import {fetchMassById, fetchSongs, updateMass, addMassItem, updateMassItem, removeMassItem, reorderMass, errorMessage, obterSugestoesLiturgicas, revisarLiturgiaMassa, fetchLiturgyContext, fetchLiturgySuggestions} from "../services/api";
 import { Field, ErrorBanner } from "../components/ui";
 import { MOMENTS } from "../utils/liturgy";
 import { KEYS } from "../utils/chords";
@@ -18,8 +18,46 @@ export default function MassEditorPage() {
   const [liturgySuggestions, setLiturgySuggestions] = useState(null);
   const [liturgyReview, setLiturgyReview] = useState(null);
   const [liturgyLoading, setLiturgyLoading] = useState(false);
+const [v1Slot, setV1Slot] = useState("entrada");
+const [v1Context, setV1Context] = useState(null);
+const [v1Suggestions, setV1Suggestions] = useState([]);
 
-  const handleSugestoesLiturgicas = async () => {
+  const handleFetchV1Suggestions = async () => {
+setError("");
+setLiturgyLoading(true);
+try {
+  const date = meta.date || "2026-12-17";
+  const [ctx, res] = await Promise.all([
+    fetchLiturgyContext({ date }),
+    fetchLiturgySuggestions({ date, slotId: v1Slot }),
+  ]);
+  setV1Context(ctx);
+  setV1Suggestions(Array.isArray(res?.suggestions) ? res.suggestions : []);
+} catch (e) {
+  setError(errorMessage(e));
+} finally {
+  setLiturgyLoading(false);
+}
+};
+
+const handleApplyV1Suggestion = (suggestion, targetMoment = moment) =>
+run(async () => {
+  const created = await addMassItem(id, {
+    songId: Number(suggestion.musicId),
+    moment: targetMoment,
+  });
+  await reload();
+  const itemId = created?.id ?? created?.item?.id;
+  const patch = {};
+  if (suggestion.key) patch.key = suggestion.key;
+  if (typeof suggestion.bpm === "number") patch.bpm = suggestion.bpm;
+  if (itemId && Object.keys(patch).length > 0) {
+    await updateMassItem(itemId, patch);
+    await reload();
+  }
+});
+
+const handleSugestoesLiturgicas = async () => {
     setError("");
     setLiturgyLoading(true);
     try {
@@ -241,7 +279,56 @@ export default function MassEditorPage() {
           </div>
         )}
 
-        {liturgyReview && (
+        {v1Suggestions.length > 0 && (
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-3 space-y-2 text-sm">
+        <div className="flex items-center justify-between gap-2">
+          <div className="font-semibold text-zinc-200">
+            Assistente Litúrgico v1.0 — {v1Slot}
+          </div>
+          {v1Context?.celebration && (
+            <div className="text-xs text-zinc-400">{v1Context.celebration}</div>
+          )}
+        </div>
+        <ul className="space-y-2">
+          {v1Suggestions.map((s) => (
+            <li
+              key={s.musicId}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2"
+            >
+              <div className="space-y-0.5">
+                <div className="font-medium text-zinc-100">
+                  {s.title || `Canto #${s.musicId}`}
+                  {typeof s.score === "number" ? ` · ${s.score} pts` : ""}
+                </div>
+                <div className="flex flex-wrap gap-1.5 text-[11px] text-zinc-400">
+                  {s.key && <span>Tom: {s.key}</span>}
+                  {typeof s.bpm === "number" && <span>BPM: {s.bpm}</span>}
+                  {!s.hasChordPro && (
+                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-300">
+                      Sem ChordPro
+                    </span>
+                  )}
+                  {Array.isArray(s.excludedReasons) && s.excludedReasons.length > 0 && (
+                    <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-300">
+                      Sem tag explícita
+                    </span>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary btn-xs"
+                onClick={() => handleApplyV1Suggestion(s, moment)}
+              >
+                Aplicar
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {liturgyReview && (
           <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-3 space-y-2 text-sm">
             <div className="text-zinc-200">
               Itens avaliados: <strong>{liturgyReview.totalItens ?? 0}</strong> · Avisos: <strong>{liturgyReview.avisos?.length ?? 0}</strong>
