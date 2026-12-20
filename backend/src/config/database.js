@@ -1,23 +1,52 @@
 const { Sequelize } = require("sequelize");
 require("dotenv").config();
 
-const url = process.env.DATABASE_URL;
+const rawUrl = process.env.DATABASE_URL;
+const sslDisabled = process.env.DATABASE_SSL === "false";
 
-// Produção: Postgres (SSL ligado por padrão; DATABASE_SSL=false desliga, útil para banco local).
-// Desenvolvimento sem DATABASE_URL: SQLite em arquivo, sem precisar instalar nada.
-const sequelize = url
-  ? new Sequelize(url, {
+function normalizePostgresUrl(connectionString) {
+  try {
+    const parsed = new URL(connectionString);
+    const sslMode = parsed.searchParams.get("sslmode");
+    const hasLibpqCompat = parsed.searchParams.has("uselibpqcompat");
+
+    if (
+      !sslDisabled &&
+      !hasLibpqCompat &&
+      sslMode &&
+      ["prefer", "require", "verify-ca"].includes(sslMode)
+    ) {
+      parsed.searchParams.set("sslmode", "verify-full");
+    }
+
+    return parsed.toString();
+  } catch {
+    return connectionString;
+  }
+}
+
+const isPostgres = Boolean(rawUrl);
+const connectionUrl = isPostgres ? normalizePostgresUrl(rawUrl) : null;
+
+// Producao: Postgres (SSL ligado por padrao; DATABASE_SSL=false desliga para banco local).
+// Desenvolvimento sem DATABASE_URL: SQLite em arquivo.
+const sequelize = isPostgres
+  ? new Sequelize(connectionUrl, {
       dialect: "postgres",
       logging: false,
-      dialectOptions:
-        process.env.DATABASE_SSL === "false"
-          ? {}
-          : { ssl: { require: true, rejectUnauthorized: false } }
+      dialectOptions: sslDisabled
+        ? {}
+        : {
+            ssl: {
+              require: true,
+              rejectUnauthorized: false,
+            },
+          },
     })
   : new Sequelize({
       dialect: "sqlite",
       storage: process.env.SQLITE_PATH || "./dev.sqlite",
-      logging: false
+      logging: false,
     });
 
 module.exports = sequelize;
