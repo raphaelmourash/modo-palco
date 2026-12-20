@@ -215,7 +215,28 @@ export default function MassEditorPage() {
             </div>
 
             {(liturgySuggestions.chordpro?.salmo || liturgySuggestions.chordpro?.aclamacao) && (
-              <pre className="text-xs bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 overflow-x-auto">{JSON.stringify(liturgySuggestions.chordpro, null, 2)}</pre>
+              <div className="grid gap-2.5 md:grid-cols-2">
+                {liturgySuggestions.chordpro?.salmo && (
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-950/90 p-3 space-y-1.5">
+                    <div className="text-xs font-semibold uppercase tracking-wide text-amber-300">Salmo (ChordPro)</div>
+                    {typeof liturgySuggestions.chordpro.salmo === "string" ? (
+                      <div className="text-xs text-zinc-200 whitespace-pre-wrap font-mono leading-relaxed">{liturgySuggestions.chordpro.salmo}</div>
+                    ) : (
+                      <pre className="text-xs text-zinc-300 whitespace-pre-wrap overflow-x-auto">{JSON.stringify(liturgySuggestions.chordpro.salmo, null, 2)}</pre>
+                    )}
+                  </div>
+                )}
+                {liturgySuggestions.chordpro?.aclamacao && (
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-950/90 p-3 space-y-1.5">
+                    <div className="text-xs font-semibold uppercase tracking-wide text-amber-300">Aclamação (ChordPro)</div>
+                    {typeof liturgySuggestions.chordpro.aclamacao === "string" ? (
+                      <div className="text-xs text-zinc-200 whitespace-pre-wrap font-mono leading-relaxed">{liturgySuggestions.chordpro.aclamacao}</div>
+                    ) : (
+                      <pre className="text-xs text-zinc-300 whitespace-pre-wrap overflow-x-auto">{JSON.stringify(liturgySuggestions.chordpro.aclamacao, null, 2)}</pre>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
           </div>
         )}
