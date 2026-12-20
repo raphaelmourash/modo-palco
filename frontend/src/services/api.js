@@ -33,12 +33,12 @@ export const setWriteKey = (k) =>
 
 export function errorMessage(err) {
   if (err?.response?.status === 401) {
-    return "Chave de edição ausente ou inválida (ícone de engrenagem no topo).";
+    return "Chave de ediÃ§Ã£o ausente ou invÃ¡lida (Ã­cone de engrenagem no topo).";
   }
   return (
     err?.response?.data?.message ||
     err?.response?.data?.error ||
-    (err?.code === "ERR_NETWORK" ? "Sem conexão com a API." : err?.message) ||
+    (err?.code === "ERR_NETWORK" ? "Sem conexÃ£o com a API." : err?.message) ||
     "Erro inesperado"
   );
 }
@@ -63,7 +63,7 @@ export const duplicateMass = async (id) => (await api.post(`/masses/${id}/duplic
 
 export async function fetchMassById(id) {
   const { data } = await api.get(`/masses/${id}`);
-  write(`modo_palco_mass_${id}`, data); // cópia para usar sem internet
+  write(`modo_palco_mass_${id}`, data); // cÃ³pia para usar sem internet
   return data;
 }
 
@@ -88,7 +88,7 @@ export const updateSong = async (id, body) => (await api.put(`/songs/${id}`, bod
 export const deleteSong = (id, force = false) =>
   api.delete(`/songs/${id}`, { params: force ? { force: true } : {} });
 
-// ---------- Importação de letras (provedores abertos, só letra) ----------
+// ---------- ImportaÃ§Ã£o de letras (provedores abertos, sÃ³ letra) ----------
 export const searchLyrics = async ({ q, provider = "lrclib", artist, title }) => {
   const params =
     provider === "lyricsovh"
@@ -98,7 +98,7 @@ export const searchLyrics = async ({ q, provider = "lrclib", artist, title }) =>
   return Array.isArray(data) ? data : (data?.results ?? []);
 };
 
-// ---------- Preferências do palco (por roteiro) ----------
+// ---------- PreferÃªncias do palco (por roteiro) ----------
 export const loadPrefs = (massId) => read(`modo_palco_prefs_${massId}`) || {};
 export const savePrefs = (massId, prefs) => write(`modo_palco_prefs_${massId}`, prefs);
 export const loadView = () => read("modo_palco_view") || {};
@@ -115,3 +115,14 @@ export async function revisarLiturgiaMassa(massId, body = {}) {
   const { data } = await api.post(`/masses/${massId}/revisar-liturgia`, body);
   return data;
 }
+export const fetchLiturgyContext = async ({ date, massType = "day", locale = "pt-BR", occasion = null }) => {
+const params = { date, massType, locale };
+if (occasion) params.occasion = occasion;
+const { data } = await api.get("/liturgy/context", { params });
+return data;
+};
+
+export const fetchLiturgySuggestions = async (payload) => {
+const { data } = await api.post("/liturgy/suggestions", payload);
+return data;
+};
